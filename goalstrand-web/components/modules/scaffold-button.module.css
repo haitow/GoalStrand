@@ -1,0 +1,30 @@
+.button {
+  flex: 1;
+  min-height: 50px;
+  padding: 14px 20px;
+  border-radius: var(--radius-control);
+  border: 1px dashed var(--border-subtle);
+  background: #ffffff;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.button:hover {
+  border-color: var(--blue-primary);
+  color: var(--blue-primary);
+  background: var(--surface-quiet);
+  transform: translateY(-1px);
+}
+
+.button:focus-visible {
+  outline: none;
+  border-color: rgba(59, 130, 246, 0.45);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.08);
+}

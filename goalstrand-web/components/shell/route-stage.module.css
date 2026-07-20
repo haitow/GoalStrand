@@ -1,0 +1,12 @@
+.routeStage {
+  position: relative;
+  width: min(100%, 720px);
+  min-height: calc(100vh - 160px);
+}
+
+@media (max-width: 980px) {
+  .routeStage {
+    width: 100%;
+    min-height: auto;
+  }
+}

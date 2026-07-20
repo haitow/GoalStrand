@@ -1,0 +1,63 @@
+:root {
+  --page-background: #ffffff;
+  --surface-muted: #fafafa;
+  --surface-muted-hover: #f3f4f6;
+  --surface-track: #f3f4f6;
+  --surface-quiet: #eff6ff;
+  --blue-primary: #3b82f6;
+  --blue-hover: #93c5fd;
+  --blue-grid: #dbeafe;
+  --text-muted: #8e9599;
+  --text-subtle: #636a6f;
+  --text-dark: #1a1c1e;
+  --border-subtle: #e5e7eb;
+  --shadow-floating: 0 18px 48px rgba(15, 23, 42, 0.08);
+  --radius-module: 8px;
+  --radius-control: 8px;
+  --radius-chip: 6px;
+  --font-heading: "SF Pro Display", "Segoe UI Variable Display", "Avenir Next",
+    "Helvetica Neue", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --font-data: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light only;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page-background);
+  color: var(--text-dark);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+::selection {
+  background: rgba(59, 130, 246, 0.18);
+}

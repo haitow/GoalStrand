@@ -1,0 +1,7 @@
+.pnpm-store/
+.idea/
+.codex/
+.agents/
+docs/temp/
+Thumbs.db
+.DS_Store
