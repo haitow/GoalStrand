@@ -1,19 +1,23 @@
 .stageRoot {
   position: relative;
   min-height: 620px;
-  perspective: 1600px;
+  background: var(--page-background);
+  isolation: isolate;
 }
 
 .contentLayer {
   position: relative;
-  transform-origin: top center;
-  transform-style: preserve-3d;
   width: 100%;
+  will-change: transform, opacity, filter;
+  backface-visibility: hidden;
 }
 
 .theaterLayer {
   position: absolute;
   inset: 0;
+  background: var(--page-background);
+  will-change: transform, opacity, filter;
+  backface-visibility: hidden;
 }
 
 @media (max-width: 980px) {
@@ -22,8 +26,6 @@
   }
 
   .theaterLayer {
-    position: relative;
-    inset: auto;
     margin-top: 12px;
   }
 }

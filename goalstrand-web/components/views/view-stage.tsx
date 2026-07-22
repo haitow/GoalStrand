@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import styles from "./view-stage.module.css";
 
 type ViewStageProps = {
@@ -16,43 +16,121 @@ export function ViewStage({
   isTheaterOpen
 }: ViewStageProps) {
   const reduceMotion = useReducedMotion();
+  const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [displayTheater, setDisplayTheater] = useState(isTheaterOpen);
+  const [theaterActive, setTheaterActive] = useState(isTheaterOpen);
+
+  useEffect(() => {
+    if (openTimerRef.current) {
+      clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+
+    if (reduceMotion) {
+      setDisplayTheater(isTheaterOpen);
+      setTheaterActive(isTheaterOpen);
+      return;
+    }
+
+    if (isTheaterOpen) {
+      setDisplayTheater(true);
+      openTimerRef.current = setTimeout(() => {
+        setTheaterActive(true);
+      }, 50);
+      return;
+    }
+
+    setTheaterActive(false);
+
+    if (displayTheater) {
+      closeTimerRef.current = setTimeout(() => {
+        setDisplayTheater(false);
+      }, 300);
+    }
+  }, [displayTheater, isTheaterOpen, reduceMotion]);
+
+  useEffect(() => {
+    return () => {
+      if (openTimerRef.current) {
+        clearTimeout(openTimerRef.current);
+      }
+
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const contentAnimate = reduceMotion
+    ? { opacity: theaterActive ? 0 : 1 }
+    : theaterActive
+      ? {
+          opacity: 0,
+          y: 15,
+          scale: 0.96,
+          pointerEvents: "none" as const
+        }
+      : {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          pointerEvents: "auto" as const
+        };
+  const contentTransition = reduceMotion
+    ? { duration: 0.16 }
+    : {
+        duration: 0.4,
+        ease: [0.25, 1, 0.5, 1] as const
+      };
+  const theaterAnimate = reduceMotion
+    ? { opacity: theaterActive ? 1 : 0 }
+    : theaterActive
+      ? {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          pointerEvents: "auto" as const
+        }
+      : {
+          opacity: 0,
+          y: -10,
+          scale: 1.03,
+          pointerEvents: "none" as const
+        };
+  const theaterTransition = reduceMotion
+    ? { duration: 0.16 }
+    : {
+        duration: 0.4,
+        ease: [0.25, 1, 0.5, 1] as const
+      };
 
   return (
     <div className={styles.stageRoot}>
       <motion.div
         className={styles.contentLayer}
-        animate={
-          isTheaterOpen
-            ? reduceMotion
-              ? { opacity: 0 }
-              : { opacity: 0, scale: 0.962, y: 18, rotateX: 4 }
-            : { opacity: 1, scale: 1, y: 0, rotateX: 0 }
-        }
-        transition={{
-          duration: reduceMotion ? 0.18 : 0.4,
-          ease: [0.25, 1, 0.5, 1]
-        }}
-        style={{ pointerEvents: isTheaterOpen ? "none" : "auto" }}
+        initial={false}
+        animate={contentAnimate}
+        transition={contentTransition}
       >
         {children}
       </motion.div>
 
-      <AnimatePresence initial={false}>
-        {isTheaterOpen && theater ? (
-          <motion.div
-            className={styles.theaterLayer}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 1.03, y: -10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 1.01, y: 8 }}
-            transition={{
-              duration: reduceMotion ? 0.18 : 0.4,
-              ease: [0.25, 1, 0.5, 1]
-            }}
-          >
-            {theater}
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      {displayTheater && theater ? (
+        <motion.div
+          className={styles.theaterLayer}
+          initial={false}
+          animate={theaterAnimate}
+          transition={theaterTransition}
+        >
+          {theater}
+        </motion.div>
+      ) : null}
     </div>
   );
 }

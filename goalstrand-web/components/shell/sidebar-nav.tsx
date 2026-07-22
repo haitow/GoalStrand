@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import styles from "./sidebar-nav.module.css";
 
 const navItems = [
@@ -10,27 +8,35 @@ const navItems = [
   { href: "/history", label: "足迹" }
 ];
 
-export function SidebarNav() {
-  const pathname = usePathname();
+type SidebarNavProps = {
+  activeHref: string;
+  onSelect: (href: string) => void;
+};
 
+export function SidebarNav({ activeHref, onSelect }: SidebarNavProps) {
   return (
     <aside className={styles.sidebar}>
-      <Link href="/today" className={styles.brand}>
+      <button
+        type="button"
+        className={styles.brand}
+        onClick={() => onSelect("/today")}
+      >
         GoalStrand
-      </Link>
+      </button>
 
       <nav className={styles.menuList} aria-label="GoalStrand 主导航">
         {navItems.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = activeHref === item.href;
 
           return (
-            <Link
+            <button
+              type="button"
               key={item.href}
-              href={item.href}
               className={isActive ? styles.menuItemActive : styles.menuItem}
+              onClick={() => onSelect(item.href)}
             >
               {item.label}
-            </Link>
+            </button>
           );
         })}
       </nav>

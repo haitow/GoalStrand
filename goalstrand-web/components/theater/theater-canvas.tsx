@@ -18,6 +18,58 @@ type AnimatedProgressValueProps = {
   value: number;
 };
 
+const sceneContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.04,
+      delayChildren: 0.03
+    }
+  }
+};
+
+const sceneItemVariants = {
+  hidden: {
+    opacity: 0,
+    y: -12,
+    z: 24,
+    scale: 1.01,
+    filter: "blur(4px)"
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    z: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: {
+      duration: 0.42,
+      ease: [0.25, 1, 0.5, 1] as const
+    }
+  }
+};
+
+const nodeVariants = {
+  hidden: {
+    opacity: 0,
+    y: 10,
+    z: 20,
+    scale: 1.01,
+    filter: "blur(4px)"
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    z: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: {
+      duration: 0.4,
+      ease: [0.25, 1, 0.5, 1] as const
+    }
+  }
+};
+
 function AnimatedProgressValue({
   value
 }: AnimatedProgressValueProps) {
@@ -60,10 +112,23 @@ function PercentageScene({
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className={styles.percentageScene}>
-      <div className={styles.theaterHeader}>{scene.title} // 蓝图当前真实刻度</div>
+    <motion.div
+      className={styles.percentageScene}
+      variants={reduceMotion ? undefined : sceneContainerVariants}
+      initial={reduceMotion ? false : "hidden"}
+      animate={reduceMotion ? undefined : "visible"}
+    >
+      <motion.div
+        className={styles.theaterHeader}
+        variants={reduceMotion ? undefined : sceneItemVariants}
+      >
+        {scene.title} // 蓝图当前真实刻度
+      </motion.div>
 
-      <div className={styles.progressBarWrapper}>
+      <motion.div
+        className={styles.progressBarWrapper}
+        variants={reduceMotion ? undefined : sceneItemVariants}
+      >
         <div className={styles.progressTrack} aria-hidden="true">
           <motion.div
             className={styles.progressFill}
@@ -76,17 +141,23 @@ function PercentageScene({
                     type: "spring",
                     stiffness: 110,
                     damping: 18,
-                    mass: 0.7
+                    mass: 0.7,
+                    delay: 0.08
                   }
             }
           />
         </div>
 
         <AnimatedProgressValue value={scene.progressValue} />
-      </div>
+      </motion.div>
 
-      <div className={styles.progressHint}>{scene.hint}</div>
-    </div>
+      <motion.div
+        className={styles.progressHint}
+        variants={reduceMotion ? undefined : sceneItemVariants}
+      >
+        {scene.hint}
+      </motion.div>
+    </motion.div>
   );
 }
 
@@ -98,21 +169,26 @@ function MilestoneScene({
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className={styles.milestoneScene}>
-      <div className={styles.theaterHeader}>{scene.title} // 里程碑溯源</div>
+    <motion.div
+      className={styles.milestoneScene}
+      variants={reduceMotion ? undefined : sceneContainerVariants}
+      initial={reduceMotion ? false : "hidden"}
+      animate={reduceMotion ? undefined : "visible"}
+    >
+      <motion.div
+        className={styles.theaterHeader}
+        variants={reduceMotion ? undefined : sceneItemVariants}
+      >
+        {scene.title} // 里程碑溯源
+      </motion.div>
 
       <div className={styles.milestoneList}>
         {scene.nodes.map((node, index) => (
           <motion.div
             key={node.id}
             className={styles.milestoneNode}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{
-              duration: reduceMotion ? 0.14 : 0.28,
-              delay: reduceMotion ? 0 : index * 0.04,
-              ease: [0.25, 1, 0.5, 1]
-            }}
+            variants={reduceMotion ? undefined : nodeVariants}
+            custom={index}
           >
             <div
               className={
@@ -139,7 +215,7 @@ function MilestoneScene({
           </motion.div>
         ))}
       </div>
-    </div>
+    </motion.div>
   );
 }
 

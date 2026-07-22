@@ -1,11 +1,23 @@
-.routeStage {
+.routeViewport {
   position: relative;
   width: min(100%, 720px);
   min-height: calc(100vh - 160px);
+  background: var(--page-background);
+  isolation: isolate;
+  display: grid;
+}
+
+.routeStage {
+  position: relative;
+  grid-area: 1 / 1;
+  width: 100%;
+  will-change: transform, opacity, filter;
+  backface-visibility: hidden;
+  contain: paint;
 }
 
 @media (max-width: 980px) {
-  .routeStage {
+  .routeViewport {
     width: 100%;
     min-height: auto;
   }

@@ -12,22 +12,62 @@ type RouteStageProps = {
 export function RouteStage({ children }: RouteStageProps) {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
+  const easing = [0.25, 1, 0.5, 1] as const;
+  const initialState = reduceMotion
+    ? { opacity: 0, pointerEvents: "none" as const }
+    : {
+        opacity: 0,
+        y: 15,
+        scale: 0.96,
+        pointerEvents: "none" as const
+      };
+  const animateState = reduceMotion
+    ? {
+        opacity: 1,
+        pointerEvents: "auto" as const,
+        transition: { duration: 0.16 }
+      }
+    : {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        pointerEvents: "auto" as const,
+        transition: {
+          duration: 0.4,
+          delay: 0.15,
+          ease: easing
+        }
+      };
+  const exitState = reduceMotion
+    ? {
+        opacity: 0,
+        pointerEvents: "none" as const,
+        transition: { duration: 0.16 }
+      }
+    : {
+        opacity: 0,
+        y: 15,
+        scale: 0.96,
+        pointerEvents: "none" as const,
+        transition: {
+          duration: 0.4,
+          ease: easing
+        }
+      };
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={pathname}
-        className={styles.routeStage}
-        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.992 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.992 }}
-        transition={{
-          duration: reduceMotion ? 0.16 : 0.34,
-          ease: [0.25, 1, 0.5, 1]
-        }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <div className={styles.routeViewport}>
+      <AnimatePresence mode="sync" initial={false}>
+        <motion.div
+          key={pathname}
+          className={styles.routeStage}
+          initial={initialState}
+          animate={animateState}
+          exit={exitState}
+        >
+          {children}
+        </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }
