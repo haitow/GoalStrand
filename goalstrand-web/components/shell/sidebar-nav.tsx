@@ -16,27 +16,41 @@ type SidebarNavProps = {
 export function SidebarNav({ activeHref, onSelect }: SidebarNavProps) {
   return (
     <aside className={styles.sidebar}>
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         className={styles.brand}
         onClick={() => onSelect("/today")}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onSelect("/today");
+          }
+        }}
       >
         GoalStrand
-      </button>
+      </div>
 
       <nav className={styles.menuList} aria-label="GoalStrand 主导航">
         {navItems.map((item) => {
           const isActive = activeHref === item.href;
 
           return (
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               key={item.href}
               className={isActive ? styles.menuItemActive : styles.menuItem}
               onClick={() => onSelect(item.href)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onSelect(item.href);
+                }
+              }}
             >
               {item.label}
-            </button>
+            </div>
           );
         })}
       </nav>

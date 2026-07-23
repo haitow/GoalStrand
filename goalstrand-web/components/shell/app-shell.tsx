@@ -1,7 +1,8 @@
- "use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { flushSync } from "react-dom";
+import { usePathname } from "next/navigation";
 import { GoalsShellView } from "@/components/views/goals-shell-view";
 import { HistoryShellView } from "@/components/views/history-shell-view";
 import { TodayShellView } from "@/components/views/today-shell-view";
@@ -30,20 +31,31 @@ function getViewFromPathname(pathname: string): ViewId {
 
 export function AppShell() {
   const pathname = usePathname();
-  const router = useRouter();
-  const routeView = getViewFromPathname(pathname);
+  const initialView = getViewFromPathname(pathname);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [activeView, setActiveView] = useState<ViewId>(routeView);
+  const [activeView, setActiveView] = useState<ViewId>(initialView);
+  const [selectedView, setSelectedView] = useState<ViewId>(initialView);
   const [pendingView, setPendingView] = useState<ViewId | null>(null);
 
   useEffect(() => {
-    if (!pendingView && routeView !== activeView) {
-      setActiveView(routeView);
-    }
-  }, [activeView, pendingView, routeView]);
+    const onPopState = () => {
+      const nextView = getViewFromPathname(window.location.pathname);
 
-  useEffect(() => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+
+      setPendingView(null);
+      setActiveView(nextView);
+      setSelectedView(nextView);
+    };
+
+    window.addEventListener("popstate", onPopState);
+
     return () => {
+      window.removeEventListener("popstate", onPopState);
+
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
@@ -61,16 +73,20 @@ export function AppShell() {
       clearTimeout(timerRef.current);
     }
 
+    flushSync(() => {
+      setSelectedView(nextView);
+    });
     setPendingView(nextView);
 
     timerRef.current = setTimeout(() => {
       setActiveView(nextView);
+      setSelectedView(nextView);
       setPendingView(null);
-      router.push(href, { scroll: false });
-    }, 190);
+      window.history.pushState(null, "", href);
+    }, 150);
   };
 
-  const highlightedHref = hrefByView[pendingView ?? activeView];
+  const highlightedHref = hrefByView[selectedView];
   const todayVisible = activeView === "today" && pendingView === null;
   const goalsVisible = activeView === "goals" && pendingView === null;
   const historyVisible = activeView === "history" && pendingView === null;

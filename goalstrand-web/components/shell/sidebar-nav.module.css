@@ -17,6 +17,7 @@
   margin-bottom: 56px;
   cursor: pointer;
   text-align: left;
+  user-select: none;
 }
 
 .menuList {
@@ -27,12 +28,16 @@
 
 .menuItem,
 .menuItemActive {
+  display: block;
+  width: fit-content;
   font-size: 15px;
   line-height: 1.3;
+  font-weight: 500;
   color: var(--text-muted);
-  transition: color 180ms ease;
   cursor: pointer;
   text-align: left;
+  user-select: none;
+  transition: color 300ms ease;
 }
 
 .menuItem:hover {
@@ -41,7 +46,12 @@
 
 .menuItemActive {
   color: var(--blue-primary);
-  font-weight: 500;
+}
+
+.brand:focus-visible,
+.menuItem:focus-visible,
+.menuItemActive:focus-visible {
+  outline: none;
 }
 
 @media (max-width: 980px) {
